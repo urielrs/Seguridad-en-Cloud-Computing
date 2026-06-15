@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber-Sentinel - Registro</title>
+    <style>
+        body { background: #050505; color: #0f0; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #111; padding: 40px; border: 2px solid #0f0; border-radius: 10px; width: 320px; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #000; border: 1px solid #0f0; color: #0f0; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #0f0; border: none; color: #000; font-weight: bold; cursor: pointer; }
+        .back { display: block; margin-top: 15px; color: #888; font-size: 0.8em; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>NUEVO OPERADOR</h2>
+        <form action="/registro_process" method="POST">
+            <input type="text" name="username" placeholder="NUEVO USUARIO" required>
+            <input type="password" name="password" placeholder="CONTRASEÑA" required>
+            <input type="password" name="confirm_password" placeholder="CONFIRMAR CONTRASEÑA" required>
+            <button type="submit">CREAR CUENTA</button>
+        </form>
+        <a href="/" class="back">Volver al Login</a>
+    </div>
+</body>
+</html>

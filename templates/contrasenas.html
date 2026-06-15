@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de Claves - Seguridad</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: white; display: flex; justify-content: center; padding-top: 50px; }
+        .card { background: #2d2d2d; padding: 30px; border-radius: 10px; width: 480px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { border-bottom: 2px solid #00ff00; padding-bottom: 10px; margin-bottom: 20px; color: #00ff00; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 95%; padding: 12px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #444; background: #111; color: white; font-size: 1em; }
+        button#btn-generate { width: 100%; padding: 15px; background: #00ff00; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; color: black; font-size: 1.1em; transition: 0.2s; }
+        
+        .pass-container { background: #111; margin-top: 15px; padding: 15px; border-radius: 5px; border-left: 6px solid #444; display: flex; justify-content: space-between; align-items: center; }
+        .pass-info { display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+        .strength-tag { font-size: 0.75em; padding: 2px 8px; border-radius: 3px; font-weight: bold; width: fit-content; text-transform: uppercase; }
+        .copy-btn { background: #444; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9em; flex-shrink: 0; }
+        
+        /* Colores dinámicos de seguridad */
+        .fuerte { border-left-color: #00ff00 !important; }
+        .fuerte .strength-tag { background: #00ff00; color: black; }
+        .media { border-left-color: #ffaa00 !important; }
+        .media .strength-tag { background: #ffaa00; color: black; }
+        .debil { border-left-color: #ff4444 !important; }
+        .debil .strength-tag { background: #ff4444; color: white; }
+
+        .back-link { color: #00ff00; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 15px; }
+        #error-msg { color: #ff4444; font-weight: bold; margin-bottom: 10px; display: none; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <a href="/" class="back-link">← VOLVER AL PANEL</a>
+        <h2>Generador de Claves</h2>
+        
+        <div id="error-msg"></div>
+
+        <label>Longitud de contraseña:</label>
+        <input type="number" id="length" value="16">
+        
+        <label>Cantidad a generar:</label>
+        <input type="number" id="amount" value="4">
+        
+        <button id="btn-generate" onclick="generate()">GENERAR AHORA</button>
+        <div id="output-list" style="margin-top: 25px;"></div>
+    </div>
+
+    <script>
+        // EVALUACIÓN DINÁMICA DE FUERZA
+        function getStrength(p) {
+            let score = 0;
+            if (p.length >= 12) score++;
+            if (/[A-Z]/.test(p)) score++;
+            if (/[a-z]/.test(p)) score++;
+            if (/[0-9]/.test(p)) score++;
+            if (/[^A-Za-z0-9]/.test(p)) score++;
+
+            if (score >= 5) return { label: "Fuerte", css: "fuerte" };
+            if (score >= 3) return { label: "Media", css: "media" };
+            return { label: "Débil", css: "debil" };
+        }
+
+        async function copyToClipboard(text, btn) {
+            await navigator.clipboard.writeText(text);
+            const originalText = btn.innerText;
+            btn.innerText = "¡Copiado!";
+            setTimeout(() => btn.innerText = originalText, 1500);
+        }
+
+        function generate() {
+            const len = document.getElementById('length').value;
+            const amt = document.getElementById('amount').value;
+            const outList = document.getElementById('output-list');
+            const errorDiv = document.getElementById('error-msg');
+
+            // Limpiar errores y lista previa
+            errorDiv.style.display = "none";
+            
+            fetch('/contrasenas/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({length: len, amount: amt})
+            })
+            .then(res => res.json())
+            .then(data => {
+                // VALIDACIÓN DE ERROR DEL SERVIDOR
+                if (data.error) {
+                    errorDiv.innerText = data.error;
+                    errorDiv.style.display = "block";
+                    outList.innerHTML = "";
+                    return;
+                }
+
+                outList.innerHTML = "";
+                data.passwords.forEach((p, index) => {
+                    const info = getStrength(p);
+                    const div = document.createElement('div');
+                    div.className = `pass-container ${info.css}`;
+                    
+                    div.innerHTML = `
+                        <div class="pass-info">
+                            <span class="p-text" style="font-family: monospace; font-size: 1.1em; word-break: break-all;"></span>
+                            <span class="strength-tag">${info.label}</span>
+                        </div>
+                        <button class="copy-btn">Copiar</button>
+                    `;
+
+                    // Mantenemos la seguridad contra símbolos HTML
+                    div.querySelector('.p-text').textContent = p;
+                    div.querySelector('.copy-btn').onclick = () => copyToClipboard(p, div.querySelector('.copy-btn'));
+                    
+                    outList.appendChild(div);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    width: 80%;
+    margin: auto;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 10px;
+}
+
+input, select {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    padding: 10px 20px;
+    background: #22c55e;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background: #334155;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+#progressFill {
+    height: 100%;
+    width: 0%;
+    background: #22c55e;
+    border-radius: 10px;
+}
+
+.port-item {
+    background: #1e293b;
+    margin: 5px;
+    padding: 8px;
+    border-radius: 5px;
+    font-family: monospace;
+}
+
+.abierto {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.cerrado {
+    color: red;
+    font-weight: bold;
+}
+
+.pass {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #334155;
+    margin: 5px;
+    padding: 10px;
+    border-radius: 5px;
+    font-family: monospace;
+}
+
+.pass button {
+    background: #3b82f6;
+    padding: 5px 10px;
+    border: none;
+    color: white;
+    border-radius: 5px;
+}
+
+.strength {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.weak { background: red; }
+.medium { background: orange; }
+.strong { background: green; }

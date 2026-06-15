@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escáner Pro - Multi-hilo</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: white; padding: 40px; }
+        .panel { background: #2d2d2d; padding: 30px; border-radius: 10px; max-width: 650px; margin: auto; border: 1px solid #444; }
+        h2 { color: #00ff00; text-shadow: 0 0 10px rgba(0,255,0,0.3); }
+        .input-group { margin-bottom: 20px; }
+        input, select { background: #111; color: #00ff00; border: 1px solid #444; padding: 10px; border-radius: 5px; }
+        button { background: #00ff00; color: black; font-weight: bold; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        button:disabled { background: #333; color: #666; }
+        .progress-bar { background: #111; height: 20px; border-radius: 10px; margin: 20px 0; overflow: hidden; border: 1px solid #444; }
+        #progress-fill { background: linear-gradient(90deg, #008800, #00ff00); height: 100%; width: 0%; transition: width 0.3s; }
+        .results-box { height: 300px; overflow-y: auto; background: #000; padding: 15px; border: 1px solid #00ff00; font-family: monospace; }
+        .open-port { color: #00ff00; border-bottom: 1px solid #222; padding: 5px 0; }
+        .back-link { color: #00ff00; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <a href="/" class="back-link">← VOLVER</a>
+        <h2>Escáner de Puertos Turbo</h2>
+        
+        <div class="input-group">
+            <input type="text" id="host" placeholder="IP Destino (ej: 127.0.0.1)" style="width: 90%;">
+        </div>
+
+        <div class="input-group">
+            <select id="mode" onchange="updateUI()">
+                <option value="single">Puerto Único</option>
+                <option value="range">Rango</option>
+                <option value="full">Todo el Sistema (1-65535)</option>
+            </select>
+            <span id="extra-inputs">
+                <input type="number" id="port" placeholder="Puerto">
+            </span>
+            <button id="btn-scan" onclick="runScan()">ESCANEAR</button>
+        </div>
+
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <p id="status" style="text-align:center; color: #888;">Listo.</p>
+
+        <div class="results-box" id="results"></div>
+    </div>
+
+    <script>
+        function updateUI() {
+            const mode = document.getElementById('mode').value;
+            const container = document.getElementById('extra-inputs');
+            if (mode === 'single') container.innerHTML = '<input type="number" id="port" placeholder="Puerto">';
+            else if (mode === 'range') container.innerHTML = '<input type="number" id="start" placeholder="Inicio"> <input type="number" id="end" placeholder="Fin">';
+            else container.innerHTML = '<span>(Velocidad Turbo Activada)</span>';
+        }
+
+        function runScan() {
+            const data = {
+                host: document.getElementById('host').value,
+                mode: document.getElementById('mode').value,
+                port: document.getElementById('port')?.value,
+                start: document.getElementById('start')?.value,
+                end: document.getElementById('end')?.value
+            };
+
+            document.getElementById('btn-scan').disabled = true;
+            document.getElementById('results').innerHTML = "";
+            
+            fetch('/escaneo/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(() => poll());
+        }
+
+        function poll() {
+            const inter = setInterval(async () => {
+                const res = await fetch('/escaneo/progress');
+                const data = await res.json();
+                
+                document.getElementById('progress-fill').style.width = data.progress + '%';
+                document.getElementById('status').innerText = `Procesados: ${data.current} de ${data.total}`;
+                
+                if (data.results.length > 0) {
+                    document.getElementById('results').innerHTML = data.results
+                        .map(r => `<div class="open-port">[+] Puerto ${r.port} está ABIERTO</div>`).join('');
+                }
+
+                if (!data.running) {
+                    clearInterval(inter);
+                    document.getElementById('btn-scan').disabled = false;
+                    document.getElementById('status').innerText = "Escaneo completado con éxito.";
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>

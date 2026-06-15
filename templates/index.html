@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Sentinel - Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #1a1a1a; color: white; text-align: center; }
+        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .card { background-color: #2d2d2d; border: 2px solid #444; padding: 30px; border-radius: 15px; text-decoration: none; color: white; transition: 0.3s; }
+        .card:hover { border-color: #00ff00; background-color: #383838; transform: translateY(-5px); }
+        .card h3 { margin-top: 0; color: #00ff00; }
+        .logout { color: #f44; text-decoration: none; border: 1px solid #f44; padding: 5px 15px; border-radius: 5px; position: absolute; top: 20px; right: 20px; }
+        .user-tag { color: #888; margin-top: 10px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <a href="/logout" class="logout">SALIR</a>
+    <h1>Herramientas de Seguridad</h1>
+    <p>Seleccione una funcionalidad para comenzar</p>
+    <div class="user-tag">OPERADOR: {{ usuario }}</div>
+
+    <div class="grid-container">
+        <a href="{{ url_for('escaneo.index') }}" class="card">
+            <h3>1. Escaneo de Puertos</h3>
+            <p>Analiza vulnerabilidades y puertos abiertos en un host.</p>
+        </a>
+        <a href="{{ url_for('contrasenas.index') }}" class="card">
+            <h3>2. Generador de Contraseñas</h3>
+            <p>Crea claves robustas con criterios de seguridad.</p>
+        </a>
+        <a href="{{ url_for('sniffer.index') }}" class="card">
+            <h3>3. Sniffer</h3>
+            <p>Captura de tráfico de red y exfiltración.</p>
+        </a>
+        <a href="{{ url_for('keylogger.index') }}" class="card">
+            <h3>4. Keylogger</h3>
+            <p>Registro de pulsaciones remoto.</p>
+        </a>
+    </div>
+</body>
+</html>
